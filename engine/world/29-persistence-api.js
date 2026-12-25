@@ -11,10 +11,8 @@
   // and bail if a newer load started, so overlapping loads can't interleave.
   let applyGeneration = 0;
 
-  // One-shot migration — strips terrainFloors > 1 from any cell whose
-  // kind requires flat ground (everything except rock). Touches the live
-  // autosave and every named slot in tinyworld:worlds.v1.  Gated on a
-  // single flag so we never run it twice.  Idempotent if you do.
+  // One-shot migration for legacy autosaves and named slots. A missing
+  // migration flag doesn't mean the saved world itself is old.
   (function migrateStiltedHouses() {
     const FLAG = 'tinyworld:migration:stilts.v1';
     try {
@@ -24,7 +22,9 @@
       'house','fence','bridge','tree','tuft','flower','bush','cow','sheep','pig',
       'crop','corn','wheat','pumpkin','carrot','sunflower','lamp-post','spotlight',
     ]);
-    function fixCells(cells) {
+    function fixWorld(data) {
+      if (!data || data.useLandscapeEngine || ![1, 2, 3].includes(Number(data.v))) return 0;
+      const cells = data.cells;
       if (!Array.isArray(cells)) return 0;
       let touched = 0;
       for (let i = 0; i < cells.length; i++) {
@@ -51,7 +51,7 @@
       if (!raw) return null;
       try {
         const data = JSON.parse(raw);
-        const t = fixCells(data && data.cells);
+        const t = fixWorld(data);
         return t > 0 ? JSON.stringify(data) : null;
       } catch (_) { return null; }
     }
@@ -69,7 +69,7 @@
           let any = false;
           for (const slot of list) {
             if (!slot || !slot.state) continue;
-            const t = fixCells(slot.state.cells);
+            const t = fixWorld(slot.state);
             if (t > 0) any = true;
           }
           if (any) { localStorage.setItem('tinyworld:worlds.v1', JSON.stringify(list)); total += 1; }
