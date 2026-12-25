@@ -84,7 +84,7 @@ Validation:
 - Same-kind manual placement should visibly change detail/height.
 - Repeated terrain placement on an empty cell should raise the tile.
 - Repeated object placement should keep `terrainFloors` unchanged and alter only the object.
-- Loading a world keeps `terrainFloors` under objects, paths, and dirt. Only generated worlds are flattened: pass `flattenBuilt: true` to `applyState` for those.
+- Loading a v4 world keeps `terrainFloors` under objects, paths, and dirt. Only generated worlds (pass `flattenBuilt: true` to `applyState`) and files older than v4 are flattened.
 - Objects should sit on raised terrain when rendered.
 - Selection-panel property chips should apply immediate local changes through `setCell` when the renderer supports the property; do not fake direct controls by only writing prompts.
 - Houses placed on `path` or `water` must preserve that terrain and render on an underpass/stilt base; do not coerce those tiles back to grass.
