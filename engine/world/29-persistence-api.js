@@ -394,6 +394,9 @@
       }
     }
     replaceMooringCables(data.moorings || []);
+    // Generated worlds and pre-v4 files get flat ground under objects. A
+    // current save, undo step or shared world keeps the height it was built at.
+    const flattenBuilt = !useLandscapeEngine && (!!opts.flattenBuilt || data.v < 4);
     const overrides = new Map();
     for (const entry of data.cells) {
       // Accept either tuple form [x,z,terrain,kind,floors,buildingType,terrainFloors,fenceSide]
@@ -418,7 +421,9 @@
       // reads as a mountain outcrop, not a table-top).  This catches both
       // AI-generated worlds (where the LLM sometimes emits
       // {kind:'house', terrainFloors:5}) and stale imports from the
-      // earlier procedural generator that didn't enforce the rule.
+      // earlier procedural generator that didn't enforce the rule.  The
+      // editor itself lets people raise ground under any object, so this
+      // must not run on their own worlds (see flattenBuilt above).
       const FLAT_REQUIRED = new Set([
         'house','fence','bridge','tree','tuft','flower','bush','cow','sheep','pig',
         'crop','corn','wheat','pumpkin','carrot','sunflower','lamp-post','spotlight',
@@ -427,12 +432,12 @@
       if (normalizedKind === 'house' && (terrain === 'water' || terrain === 'path' || terrain === 'lava')) {
         terrain = 'grass';
       }
-      if (!useLandscapeEngine && normalizedKind && FLAT_REQUIRED.has(normalizedKind) && normalizedTerrainFloors > 1) {
+      if (flattenBuilt && normalizedKind && FLAT_REQUIRED.has(normalizedKind) && normalizedTerrainFloors > 1) {
         normalizedTerrainFloors = 1;
       }
-      // Paths and farmland (dirt under crops) are also intrinsically flat.
+      // Generated paths and farmland (dirt under crops) are flat too.
       const flatTerrain = (terrain === 'path' || terrain === 'dirt');
-      if (!useLandscapeEngine && flatTerrain && normalizedTerrainFloors > 1) {
+      if (flattenBuilt && flatTerrain && normalizedTerrainFloors > 1) {
         normalizedTerrainFloors = 1;
       }
       const normalizedExtras = Array.isArray(extras)
