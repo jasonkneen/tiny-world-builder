@@ -559,6 +559,7 @@
         const label = opts.label || 'Building world';
         const applyOpts = Object.assign({}, opts.apply || {}, {
           sliced: true,
+          flattenBuilt: true,
           onProgress(info) {
             const total = Math.max(1, (info && info.total) || 1);
             const done = Math.max(0, Math.min(total, (info && info.done) || 0));

@@ -84,6 +84,9 @@ Validation:
 - Same-kind manual placement should visibly change detail/height.
 - Repeated terrain placement on an empty cell should raise the tile.
 - Repeated object placement should keep `terrainFloors` unchanged and alter only the object.
+- Loading a v4 save keeps `terrainFloors` under objects, paths and dirt, even on first boot without the migration flag. LandscapeEngine worlds always skip flattening.
+- With LandscapeEngine off, `applyState` flattens paths, dirt and kinds in `FLAT_REQUIRED` for pre-v4 files or when `flattenBuilt: true`. A rock on grass stays raised.
+- The Generate panel and full floating-agent replacements pass `flattenBuilt: true`. Floating-agent additions and selections use `applyStatePatch` instead.
 - Objects should sit on raised terrain when rendered.
 - Selection-panel property chips should apply immediate local changes through `setCell` when the renderer supports the property; do not fake direct controls by only writing prompts.
 - Houses placed on `path` or `water` must preserve that terrain and render on an underpass/stilt base; do not coerce those tiles back to grass.

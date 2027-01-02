@@ -2224,7 +2224,7 @@
         // route through full applyState, which would wipe everything outside
         // the selection even when the prompt says replace/rebuild/reset.
         const usePatch = intent.mode === 'add' || !!selectionBounds;
-        const ok = usePatch ? applyStatePatch(data) : applyState(data);
+        const ok = usePatch ? applyStatePatch(data) : applyState(data, { flattenBuilt: true });
         if (!ok) {
           throw new Error(intent.mode === 'add'
             ? 'The generated additions were rejected by the renderer.'
